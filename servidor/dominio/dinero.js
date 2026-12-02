@@ -1,7 +1,4 @@
-/**
- * Dinero: conversión entre lo que escribe el usuario ("1.5") y lo que entiende
- * la cadena (wei, entero). Nunca se usan decimales flotantes para importes.
- */
+
 const { ethers } = require("ethers");
 const { ErrorAplicacion } = require("./errores");
 

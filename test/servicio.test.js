@@ -8,7 +8,6 @@ const CUENTAS = {
   vendedor: "0x1000000000000000000000000000000000000003",
 };
 
-/** Devuelve el mensaje del error esperado, sin depender de plugins de chai. */
 async function mensajeDeError(promesa) {
   try {
     await promesa();
@@ -23,13 +22,9 @@ const ORDEN_FINANCIADA = {
   vendedor: CUENTAS.vendedor,
   monto: ethers.parseEther("1"),
   plazoEntrega: 1_700_000_000n,
-  estado: 2, // Financiado
+  estado: 2,
 };
 
-/**
- * Repositorio falso: ni cadena, ni ethers, ni red. Si el servicio funciona
- * contra esto, es que no depende de la infraestructura.
- */
 function crearRepositorioFalso({ saldos = {}, estadoOrden = ORDEN_FINANCIADA } = {}) {
   const llamadas = [];
   const anotar =

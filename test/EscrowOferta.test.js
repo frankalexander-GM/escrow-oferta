@@ -5,7 +5,7 @@ const { time } = require("@nomicfoundation/hardhat-network-helpers");
 const id = (texto) => ethers.keccak256(ethers.toUtf8Bytes(texto));
 
 const PRECIO = ethers.parseEther("1");
-const COMISION_BPS = 350n; // 3,5 %
+const COMISION_BPS = 350n;
 const COMISION = (PRECIO * COMISION_BPS) / 10_000n;
 const AL_VENDEDOR = PRECIO - COMISION;
 const SIETE_DIAS = 7 * 24 * 60 * 60;
@@ -84,13 +84,10 @@ describe("EscrowOferta", function () {
       expect(await escrow.saldoPendiente(vendedor.address)).to.equal(AL_VENDEDOR);
       expect(await escrow.saldoPendiente(arbitro.address)).to.equal(COMISION);
 
-      // El vendedor cobra su parte
       await expect(escrow.connect(vendedor).retirar()).to.changeEtherBalance(vendedor, AL_VENDEDOR);
 
-      // La plataforma cobra la comisión
       await expect(escrow.connect(arbitro).retirar()).to.changeEtherBalance(arbitro, COMISION);
 
-      // Nadie puede retirar dos veces
       await expect(escrow.connect(vendedor).retirar()).to.be.revertedWithCustomError(
         escrow,
         "SinSaldo"
@@ -171,7 +168,6 @@ describe("EscrowOferta", function () {
 
       await time.increaseTo(plazo + 1);
 
-      // Cualquiera puede disparar la devolución, no solo el comprador
       await expect(escrow.connect(intruso).reclamarVencimiento(id("oferta-1")))
         .to.emit(escrow, "Reembolso")
         .withArgs(id("oferta-1"), comprador.address, PRECIO);
@@ -191,7 +187,6 @@ describe("EscrowOferta", function () {
       await escrow.connect(vendedor).cancelar(id("oferta-1"));
       expect(await escrow.saldoPendiente(comprador.address)).to.equal(PRECIO);
 
-      // Ya no se puede confirmar una entrega sobre algo devuelto
       await expect(
         escrow.connect(comprador).confirmarEntrega(id("oferta-1"))
       ).to.be.revertedWithCustomError(escrow, "EstadoInvalido");
@@ -294,7 +289,6 @@ describe("EscrowOferta", function () {
         escrow.connect(comprador).financiar(id("oferta-2"), { value: PRECIO })
       ).to.be.revertedWithCustomError(escrow, "ContratoPausado");
 
-      // El dinero ya depositado sigue saliendo con el contrato pausado
       await escrow.connect(comprador).confirmarEntrega(id("oferta-1"));
       await expect(escrow.connect(vendedor).retirar()).to.changeEtherBalance(vendedor, AL_VENDEDOR);
 

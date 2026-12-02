@@ -7,8 +7,6 @@ Directivas: audit:allow <regla>, audit:ignore, audit:ignore-file.
 Sale con 1 si hay hallazgos de severidad error o warn, para usar en CI.
 """
 
-# audit:allow debug
-
 from __future__ import annotations
 
 import argparse
@@ -83,7 +81,6 @@ DEBUG_BY_LANG = {
     "rust": r"\b(dbgl|println!)\(",
 }
 
-
 @dataclass
 class Issue:
     path: str
@@ -93,7 +90,6 @@ class Issue:
     message: str
     snippet: str
 
-
 def comment_marker(lang: str) -> str | None:
     if lang in HASH_COMMENT_LANGS:
         return "#"
@@ -101,13 +97,11 @@ def comment_marker(lang: str) -> str | None:
         return "//"
     return None
 
-
 def comment_body(raw: str, marker: str) -> str | None:
     stripped = raw.strip()
     if not stripped.startswith(marker):
         return None
     return stripped[len(marker):].strip()
-
 
 def parse_directives(lines: list[str], marker: str | None) -> tuple[bool, set[str], set[int]]:
     ignore_file, allowed, silent = False, set(), set()
@@ -126,7 +120,6 @@ def parse_directives(lines: list[str], marker: str | None) -> tuple[bool, set[st
             silent.add(index + 1)
     return ignore_file, allowed, silent
 
-
 def looks_like_code(body: str) -> bool:
     if not body:
         return False
@@ -138,7 +131,6 @@ def looks_like_code(body: str) -> bool:
         return True
     return bool(re.match(r"^[\w.\[\]'\"]+\s*=\s*[^=]", body)) and not body.endswith(".")
 
-
 def is_decorative(body: str) -> bool:
     if DECORATIVE.match(body) or BANNER.match(body):
         return True
@@ -147,7 +139,6 @@ def is_decorative(body: str) -> bool:
 def count_braces(text: str) -> int:
     clean = re.sub(r"['\"].*?['\"]", "", text)
     return clean.count("{") - clean.count("}")
-
 
 def function_end(lines: list[str], start: int, lang: str) -> int:
     if lang == "python":
@@ -170,11 +161,9 @@ def function_end(lines: list[str], start: int, lang: str) -> int:
             return index
     return start
 
-
 def split_import_names(clause: str) -> list[str]:
     tokens = (part.strip().split(" as ")[-1].strip().strip("() ") for part in clause.split(","))
     return [token for token in tokens if token and token not in {"*", "type"}]
-
 
 def import_names(match: re.Match, lang: str) -> list[str]:
     if lang == "python":
@@ -185,7 +174,6 @@ def import_names(match: re.Match, lang: str) -> list[str]:
     if match.group(3):
         names.append(match.group(3))
     return names + split_import_names(match.group(2) or "")
-
 
 def unused_imports(lines: list[str], lang: str) -> list[tuple[int, str]]:
     if lang == "python":
@@ -206,7 +194,6 @@ def unused_imports(lines: list[str], lang: str) -> list[tuple[int, str]]:
                 found.append((index + 1, name.strip()))
     return found
 
-
 def check_comment(rel: str, lineno: int, body: str) -> list[Issue]:
     if TODO.search(body):
         return [Issue(rel, lineno, "comments/todo", "error", "marcador pendiente en el codigo", body[:80])]
@@ -215,7 +202,6 @@ def check_comment(rel: str, lineno: int, body: str) -> list[Issue]:
     if looks_like_code(body):
         return [Issue(rel, lineno, "comments/commented-code", "error", "codigo comentado", body[:80])]
     return []
-
 
 def check_code(rel: str, lineno: int, raw: str, lang: str) -> list[Issue]:
     stripped = raw.strip()
@@ -228,7 +214,6 @@ def check_code(rel: str, lineno: int, raw: str, lang: str) -> list[Issue]:
     if EMPTY_CATCH.search(raw):
         issues.append(Issue(rel, lineno, "dead-code/empty-catch", "error", "error capturado y silenciado", stripped[:80]))
     return issues
-
 
 def check_nesting(rel: str, lines: list[str], lang: str, limit: int) -> list[Issue]:
     if not limit:
@@ -258,14 +243,12 @@ def check_nesting(rel: str, lines: list[str], lang: str, limit: int) -> list[Iss
         depth = max(0, depth + count_braces(raw))
     return issues
 
-
 def function_span(lines: list[str], index: int, lang: str) -> int:
     if lang == "python" and not re.match(r"^\s*(async\s+)?def\s", lines[index]):
         return 0
     if lang != "python" and not (FUNCTION_BRACE.match(lines[index]) and not HEADER_IGNORE.match(lines[index])):
         return 0
     return function_end(lines, index, lang) - index + 1
-
 
 def check_function_sizes(rel: str, lines: list[str], lang: str, limit: int) -> list[Issue]:
     if lang != "python" and lang not in BRACE_LANGS:
@@ -276,7 +259,6 @@ def check_function_sizes(rel: str, lines: list[str], lang: str, limit: int) -> l
         for index, raw in enumerate(lines)
         if raw.strip() and (size := function_span(lines, index, lang)) > limit
     ]
-
 
 def scan_file(path: Path, lang: str, cfg: argparse.Namespace) -> list[Issue]:
     try:
@@ -314,7 +296,6 @@ def scan_file(path: Path, lang: str, cfg: argparse.Namespace) -> list[Issue]:
     return [issue for issue in issues
             if not any(issue.rule == prefix or issue.rule.startswith(prefix + "/") for prefix in allowed)]
 
-
 def iter_files(root: Path, exclude: set[str]):
     if root.is_file():
         yield root
@@ -327,7 +308,6 @@ def iter_files(root: Path, exclude: set[str]):
         if any(pattern in path.name for pattern in exclude):
             continue
         yield path
-
 
 def collect(root: Path, cfg: argparse.Namespace) -> tuple[int, list[Issue]]:
     exclude = {chunk for chunk in cfg.exclude.split(",") if chunk}
@@ -343,7 +323,6 @@ def collect(root: Path, cfg: argparse.Namespace) -> tuple[int, list[Issue]]:
         issues = [issue for issue in issues if any(issue.rule.startswith(f) for f in filters)]
     issues.sort(key=lambda issue: (issue.path, issue.line, issue.rule))
     return count, issues
-
 
 def render_text(file_count: int, issues: list[Issue]) -> None:
     current = None
@@ -361,7 +340,6 @@ def render_text(file_count: int, issues: list[Issue]) -> None:
     if not issues:
         print("Limpio.")
 
-
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Auditor de ruido en codigo fuente")
     parser.add_argument("path", nargs="?", default=".")
@@ -373,7 +351,6 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-nesting", type=int, default=4)
     parser.add_argument("--strict", action="store_true", help="los info tambien hacen fallar")
     return parser
-
 
 def main() -> int:
     cfg = build_parser().parse_args()
@@ -389,7 +366,6 @@ def main() -> int:
     else:
         render_text(file_count, issues)
     return 1 if any(issue.severity in {"error", "warn"} or cfg.strict for issue in issues) else 0
-
 
 if __name__ == "__main__":
     try:

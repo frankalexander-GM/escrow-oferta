@@ -1,9 +1,4 @@
-/**
- * Capa de aplicación: casos de uso.
- *
- * Orquesta dominio + repositorio. No conoce HTTP (no hay req/res) ni ethers
- * (no hay contratos, firmantes ni wei): solo reglas de negocio.
- */
+
 const { ErrorAplicacion } = require("../dominio/errores");
 const { ROLES, aBytes32, normalizarOrden, aDireccion } = require("../dominio/orden");
 const { aWei, aEther } = require("../dominio/dinero");
@@ -19,7 +14,6 @@ function crearServicio({ ctx, repositorio }) {
     return normalizarOrden(clave, await repositorio.verOrden(clave));
   }
 
-  /** Respuesta común a toda operación que termina devolviendo una orden. */
   async function respuestaDeOrden(clave, recibo) {
     return { ok: true, tx: recibo.hash, orden: await ordenNormalizada(clave) };
   }

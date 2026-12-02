@@ -1,12 +1,4 @@
-/**
- * Prueba de humo de punta a punta:
- *   1. levanta un nodo Hardhat
- *   2. levanta la API (que despliega el contrato sola)
- *   3. recorre el flujo completo por HTTP
- *   4. comprueba el resultado contra el estado del contrato
- *
- * Uso:  node servidor/prueba-humo.js
- */
+
 const { spawn, spawnSync } = require("node:child_process");
 const path = require("node:path");
 
@@ -39,7 +31,7 @@ async function esperarJsonRpc() {
       });
       if (r.ok) return;
     } catch {
-      // El nodo aún no escucha: reintentamos.
+
     }
     await new Promise((r) => setTimeout(r, 1000));
   }
@@ -52,7 +44,7 @@ async function esperarApi() {
       const r = await fetch(`${BASE}/salud`);
       if (r.ok) return;
     } catch {
-      // La API aún no responde: reintentamos.
+
     }
     await new Promise((r) => setTimeout(r, 1000));
   }
@@ -150,7 +142,6 @@ async function comprobarIdempotencia() {
   );
 }
 
-/** Circuit breaker: la pausa corta la entrada de dinero, no la salida. */
 async function comprobarPausa() {
   const pausa = await api("POST", "/api/pausar");
   comprobar("pausar", pausa.status === 200 && pausa.datos.pausado === true);
@@ -186,13 +177,13 @@ function limpiar() {
     if (!hijo.pid) continue;
     try {
       if (process.platform === "win32") {
-        // spawnSync: en el handler de salida no podemos esperar promesas.
+
         spawnSync("taskkill", ["/PID", String(hijo.pid), "/T", "/F"], { stdio: "ignore" });
       } else {
         hijo.kill("SIGTERM");
       }
     } catch {
-      // El proceso ya murió: no hay nada que limpiar.
+
     }
   }
 }

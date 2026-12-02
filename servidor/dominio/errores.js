@@ -1,7 +1,4 @@
-/**
- * Errores de la aplicación. El dominio y los servicios lanzan ErrorAplicacion
- * con el código HTTP que le corresponde; la capa HTTP solo traduce.
- */
+
 class ErrorAplicacion extends Error {
   constructor(mensaje, status = 400) {
     super(mensaje);
@@ -10,7 +7,6 @@ class ErrorAplicacion extends Error {
   }
 }
 
-/** Extrae el nombre del error personalizado del contrato si existe. */
 function mensajeDeError(error) {
   if (error?.revert?.name) return error.revert.name;
   if (error?.shortMessage) return error.shortMessage;

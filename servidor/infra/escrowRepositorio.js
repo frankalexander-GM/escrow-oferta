@@ -1,10 +1,4 @@
-/**
- * Repositorio: la única puerta de entrada al contrato.
- *
- * Expone operaciones con nombre de negocio (crearOrden, financiar, …), no
- * llamadas crudas al contrato. Los servicios no saben que existe ethers, ni
- * qué cuenta firma cada operación.
- */
+
 const { ErrorAplicacion } = require("../dominio/errores");
 
 function crearRepositorio(ctx) {
@@ -21,11 +15,6 @@ function crearRepositorio(ctx) {
     return cuenta;
   }
 
-  /**
-   * Simula antes de enviar: un revert llega con el nombre del error
-   * personalizado (EstadoInvalido, NoAutorizado…) y no como
-   * "unknown custom error".
-   */
   async function ejecutar(rol, metodo, args = [], overrides = {}) {
     const contratoFirmado = contrato.connect(firmante(rol));
     await contratoFirmado[metodo].staticCall(...args, overrides);
@@ -34,7 +23,7 @@ function crearRepositorio(ctx) {
   }
 
   return {
-    // ---------------------------------------------------------- consultas
+
     verOrden: (clave) => contrato.verOrden(clave),
     saldoPendiente: (cuenta) => contrato.saldoPendiente(cuenta),
     totalEnCustodia: () => contrato.totalEnCustodia(),
@@ -45,7 +34,6 @@ function crearRepositorio(ctx) {
     pausado: () => contrato.pausado(),
     ultimoTimestamp: async () => (await provider.getBlock("latest")).timestamp,
 
-    // ----------------------------------------------------------- comandos
     crearOrden: (clave, vendedor, plazo) =>
       ejecutar("comprador", "crearOrden", [clave, vendedor, plazo]),
 

@@ -1,8 +1,4 @@
-/**
- * Exporta el ABI y el bytecode del artefacto compilado a servidor/abi.
- * Así el servidor no depende de la carpeta artifacts (que no se publica) y
- * nunca queda una copia desactualizada: se regenera en cada compilación.
- */
+
 const fs = require("node:fs");
 const path = require("node:path");
 

@@ -1,11 +1,4 @@
-/**
- * Punto de composición: aquí se juntan las capas y arranca el servidor.
- * Es el único archivo que conoce a todas las demás.
- *
- *   rutas (HTTP)  →  servicios (casos de uso)  →  repositorio (contrato)
- *                            ↓
- *                     dominio (reglas puras)
- */
+
 const fs = require("node:fs");
 const path = require("node:path");
 const express = require("express");
@@ -35,7 +28,6 @@ async function iniciar() {
   app.use(express.json());
   app.use(express.static(path.join(__dirname, "publico")));
 
-  // CORS abierto: el panel puede servirse desde otro dominio.
   app.use((req, res, next) => {
     res.setHeader("Access-Control-Allow-Origin", "*");
     res.setHeader("Access-Control-Allow-Headers", "content-type");

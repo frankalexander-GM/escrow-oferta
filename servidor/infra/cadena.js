@@ -1,14 +1,10 @@
-/**
- * Infraestructura: todo lo que habla con la blockchain.
- * Si mañana se cambia ethers por viem, o ETH por USDC, solo se toca esta capa.
- */
+
 const { ethers } = require("ethers");
 const { ROLES } = require("../dominio/orden");
 const { ErrorAplicacion } = require("../dominio/errores");
 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** La cadena puede tardar en levantar (healthcheck de Docker). */
 async function esperarRpc(provider, intentos = 60) {
   let ultimoError;
   for (let intento = 0; intento < intentos; intento++) {
@@ -37,8 +33,7 @@ async function conectar(config, artefacto) {
     const billetera = new ethers.Wallet(clave, provider);
     billeteras[rol] = billetera;
     direcciones[rol] = billetera.address;
-    // NonceManager: sin él, dos envíos seguidos reutilizan el nonce y la
-    // segunda transacción muere con "nonce has already been used".
+
     firmantes[rol] = new ethers.NonceManager(billetera);
   }
 

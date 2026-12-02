@@ -1,14 +1,6 @@
-/**
- * Configuración: única fuente de verdad del entorno.
- * No conoce Express ni el contrato.
- */
+
 const { ROLES } = require("./dominio/orden");
 
-/**
- * Claves de las cuentas públicas de Hardhat. Sirven SOLO para la cadena de
- * demo local: son públicas y cualquiera las conoce. En una red real deben venir
- * por variable de entorno.
- */
 const CLAVES_DEMO = {
   arbitro: "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80",
   comprador: "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d",

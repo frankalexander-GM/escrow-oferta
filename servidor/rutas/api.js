@@ -1,7 +1,4 @@
-/**
- * Capa de presentación HTTP: solo traduce request → caso de uso → JSON.
- * Ninguna regla de negocio vive aquí.
- */
+
 const express = require("express");
 const { mensajeDeError, statusDeError } = require("../dominio/errores");
 

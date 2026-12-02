@@ -1,7 +1,4 @@
-/**
- * Capa de dominio: reglas puras, sin HTTP ni blockchain.
- * Aquí viven los estados del negocio y la traducción de datos → vista.
- */
+
 const { ethers } = require("ethers");
 const { ErrorAplicacion } = require("./errores");
 
@@ -13,10 +10,6 @@ function esBytes32(valor) {
   return /^0x[0-9a-fA-F]{64}$/.test(String(valor || "").trim());
 }
 
-/**
- * Un id de oferta llega como texto ("oferta-001") y en la cadena tiene que ser
- * bytes32. Si ya viene en ese formato, se respeta.
- */
 function aBytes32(valor) {
   const texto = String(valor || "").trim();
   if (!texto) throw new ErrorAplicacion("Falta el id de la orden");
@@ -24,7 +17,6 @@ function aBytes32(valor) {
   return ethers.keccak256(ethers.toUtf8Bytes(texto));
 }
 
-/** Convierte la struct que devuelve el contrato en algo legible por HTTP. */
 function normalizarOrden(id, orden) {
   return {
     id,
@@ -36,7 +28,6 @@ function normalizarOrden(id, orden) {
   };
 }
 
-/** Resuelve "vendedor" o una dirección 0x… a una cuenta conocida. */
 function aDireccion(valor, direcciones) {
   const texto = String(valor || "").trim();
   if (ROLES.includes(texto)) {
